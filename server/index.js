@@ -1,10 +1,16 @@
 import express from "express";
+import connectDB from "./config/db.js";
+import dotenv from "dotenv";
+
+dotenv.config();
 
 const app = express();
 
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
-app.get("/", (res, req) => {
+connectDB();
+
+app.get("/", (req, res) => {
   req.send("Server is running");
 });
 
