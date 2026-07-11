@@ -1,3 +1,5 @@
+import User from "../models/User.model.js";
+
 const generateAccessTokensAndRefreshTokens = async (userId) => {
   const user = await User.findById(userId);
 
@@ -21,7 +23,7 @@ const registerUser = async (req, res) => {
     const { username, email, password } = req.body;
     const fields = [username, email, password];
 
-    if (fields.some((field) => field.trim() === "")) {
+    if (fields.some((field) => !field || field.trim() === "")) {
       // Send error response
       return res.status(400).json({
         message: "All fields are required",
@@ -57,6 +59,8 @@ const registerUser = async (req, res) => {
         refreshToken,
       });
   } catch (error) {
+    console.log(error);
+
     return res.status(500).json({
       message: error.message,
     });
@@ -74,14 +78,13 @@ const loginUser = async (req, res) => {
       });
     }
 
-    const user = await User.findOne({ email }).select(
-      "-password -refreshToken",
-    );
+    const user = await User.findOne({ email });
     if (!user) {
       return res.status(401).json({
         message: "Invailid Email and Password",
       });
     }
+
     const isPasswordValid = await user.comparePassword(password);
 
     if (!isPasswordValid) {
@@ -102,6 +105,8 @@ const loginUser = async (req, res) => {
         user,
       });
   } catch (error) {
+    console.log(error);
+
     return res.status(500).json({
       message: error.message,
     });
