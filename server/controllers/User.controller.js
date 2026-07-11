@@ -1,3 +1,21 @@
+const generateAccessTokensAndRefreshTokens = async (userId) => {
+  const user = await User.findById(userId);
+
+  const accessToken = user.generateAccessToken();
+  const refreshToken = user.generateRefreshToken();
+
+  user.refreshToken = refreshToken;
+
+  await user.save({
+    validateBeforeSave: false,
+  });
+  return { accessToken, refreshToken };
+};
+
+const options = {
+  httpOnly: true,
+  secure: true,
+};
 const registerUser = async (req, res) => {
   try {
     const { username, email, password } = req.body;
@@ -20,17 +38,74 @@ const registerUser = async (req, res) => {
       email,
       password,
     });
-    const accessToken = user.generateAccessToken();
-    const refreshToken = user.generateRefreshToken();
-    return res.status(201).json({
-      message: "User registered successfully",
-      user,
-      accessToken,
-      refreshToken,
-    });
+
+    const { accessToken, refreshToken } =
+      await generateAccessTokensAndRefreshTokens(user._id);
+
+    const createdUser = await User.findById(user._id).select(
+      "-password -refreshToken",
+    );
+
+    return res
+      .status(201)
+      .cookie("accessToken", accessToken, options)
+      .cookie("refreshToken", refreshToken, options)
+      .json({
+        message: "User registered successfully",
+        user: createdUser,
+        accessToken,
+        refreshToken,
+      });
   } catch (error) {
     return res.status(500).json({
       message: error.message,
     });
   }
 };
+
+const loginUser = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    const fields = [email, password];
+
+    if (fields.some((fields) => fields.trim() === "")) {
+      return res.status(400).json({
+        message: "Email and Password is required",
+      });
+    }
+
+    const user = await User.findOne({ email }).select(
+      "-password -refreshToken",
+    );
+    if (!user) {
+      return res.status(401).json({
+        message: "Invailid Email and Password",
+      });
+    }
+    const isPasswordValid = await user.comparePassword(password);
+
+    if (!isPasswordValid) {
+      return res.status(401).json({
+        message: "Invailid Email and Password",
+      });
+    }
+
+    const { accessToken, refreshToken } =
+      await generateAccessTokensAndRefreshTokens(user._id);
+
+    return res
+      .status(200)
+      .cookie("accessToken", accessToken, options)
+      .cookie("refreshToken", refreshToken, options)
+      .json({
+        message: "Login successfull !!",
+        user,
+      });
+  } catch (error) {
+    return res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
+export { registerUser, loginUser };

@@ -1,6 +1,5 @@
 const logger = (req, res, next) => {
-  res.send(req.method);
-
+  console.log(`${req.method} ${req.originalUrl}`);
   next();
 };
 

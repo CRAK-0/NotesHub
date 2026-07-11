@@ -26,6 +26,9 @@ const userSchema = new mongoose.Schema(
       trim: true,
       minlength: 8,
     },
+    refreshToken: {
+      type: String,
+    },
   },
   {
     timestamps: true,
