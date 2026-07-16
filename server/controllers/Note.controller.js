@@ -38,11 +38,37 @@ const createNote = async (req, res) => {
 
 const getNotes = async (req, res) => {
   try {
-    const notes = await Note.find({ owner: req.user._id });
+    const { search = "", page = 1, limit = 10 } = req.query;
+
+    const pageNumber = Number(page);
+    const limitNumber = Math.min(Number(limit), 100);
+
+    const filter = {
+      owner: req.user._id,
+    };
+
+    if (search) {
+      filter.title = {
+        $regex: search,
+        $options: "i",
+      };
+    }
+
+    const notes = await Note.find(filter)
+      .sort({ updatedAt: -1 })
+      .skip((pageNumber - 1) * limitNumber)
+      .limit(limitNumber);
+
+    const totalNotes = await Note.countDocuments(filter);
+
+    const totalPages = Math.ceil(totalNotes / limitNumber);
 
     return res.status(200).json({
-      message: "Succesfully loaded the Notes",
+      message: "Successfully loaded notes",
       notes,
+      currentPage: pageNumber,
+      totalPages,
+      totalNotes,
     });
   } catch (error) {
     console.log(error);
