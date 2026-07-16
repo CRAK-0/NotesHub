@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { createContext, useState } from "react";
+import api from "../services/api.js";
 import { loginUser } from "../services/auth.service.js";
 
 const AuthContext = createContext();
@@ -25,6 +26,25 @@ function AuthProvider({ children }) {
       throw error;
     }
   };
+
+  const checkAuth = async () => {
+    try {
+      const response = await api.get("/users/me");
+
+      setUser(response.data.user);
+      setIsAuthenticated(true);
+    } catch (error) {
+      console.log(error);
+      setUser(null);
+      setIsAuthenticated(false);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    checkAuth();
+  }, []);
 
   return (
     <AuthContext.Provider

@@ -1,7 +1,9 @@
 import React, { useState } from "react";
 import useAuth from "../hooks/useAuth.js";
+import { useNavigate } from "react-router-dom";
 
 const Login = () => {
+  const navigate = useNavigate();
   const { login } = useAuth();
 
   const [formData, setFormData] = useState({
@@ -29,6 +31,7 @@ const Login = () => {
     try {
       setError("");
       await login(formData);
+      navigate("/dashboard");
     } catch (error) {
       console.log(error);
       setError(error.response.data.message);
