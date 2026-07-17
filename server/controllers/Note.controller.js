@@ -1,4 +1,5 @@
 import Note from "../models/Note.model.js";
+import mongoose from "mongoose";
 
 const createNote = async (req, res) => {
   try {
@@ -157,7 +158,6 @@ const updateNote = async (req, res) => {
     console.log(error);
     return res.status(500).json({
       message: "Internal Server Error",
-      note,
     });
   }
 };

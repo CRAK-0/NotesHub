@@ -7,6 +7,6 @@ const router = Router();
 
 router.post("/", verifyJWT, createNote);
 
-router.get("/", getNotes);
+router.get("/", verifyJWT, getNotes);
 
 export default router;
