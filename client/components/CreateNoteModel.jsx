@@ -1,11 +1,16 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import useNotes from "../hooks/useNotes.js";
 
-const CreateNoteModel = ({ isOpen, setIsOpen }) => {
+const CreateNoteModel = ({
+  isOpen,
+  setIsOpen,
+  selectedNote,
+  setSelectedNote,
+}) => {
   if (!isOpen) {
     return null;
   }
-  const { addNote } = useNotes();
+  const { addNote, editNote, removeNote } = useNotes();
   const [formData, setFormData] = useState({
     title: "",
     content: "",
@@ -25,7 +30,11 @@ const CreateNoteModel = ({ isOpen, setIsOpen }) => {
     e.preventDefault();
 
     try {
-      await addNote(formData);
+      if (selectedNote) {
+        await editNote(selectedNote._id, formData);
+      } else {
+        await addNote(formData);
+      }
 
       // Clear the form
       setFormData({
@@ -34,11 +43,47 @@ const CreateNoteModel = ({ isOpen, setIsOpen }) => {
       });
 
       // Close the modal
+      setSelectedNote(null);
       setIsOpen(false);
     } catch (error) {
       console.log(error);
     }
   };
+
+  const closeModal = () => {
+    setSelectedNote(null);
+    setFormData({
+      title: "",
+      content: "",
+    });
+    setIsOpen(false);
+  };
+
+  const deleteHandle = async () => {
+    try {
+      if (selectedNote) {
+        await removeNote(selectedNote._id);
+      }
+
+      closeModal();
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  useEffect(() => {
+    if (selectedNote) {
+      setFormData({
+        title: selectedNote.title,
+        content: selectedNote.content,
+      });
+    } else {
+      setFormData({
+        title: "",
+        content: "",
+      });
+    }
+  }, [selectedNote]);
 
   return (
     <div className="fixed inset-0 bg-black/50 flex justify-center items-center z-50">
@@ -66,7 +111,7 @@ const CreateNoteModel = ({ isOpen, setIsOpen }) => {
 
           <div className="flex justify-end gap-4">
             <button
-              onClick={() => setIsOpen(false)}
+              onClick={closeModal}
               className="px-6 py-3 rounded-xl bg-gray-500 text-white font-semibold active:scale-95"
             >
               Cancel
@@ -77,6 +122,13 @@ const CreateNoteModel = ({ isOpen, setIsOpen }) => {
               type="submit"
             >
               Save
+            </button>
+            <button
+              className="px-6 py-3 rounded-xl bg-red-600 text-white font-semibold active:scale-95"
+              type="button"
+              onClick={deleteHandle}
+            >
+              Delete
             </button>
           </div>
         </form>

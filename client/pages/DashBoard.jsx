@@ -6,6 +6,7 @@ const Dashboard = () => {
   const { notes, loading, error, fetchNotes } = useNotes();
 
   const [isOpen, setIsOpen] = useState(false);
+  const [selectedNote, setSelectedNote] = useState(null);
 
   return (
     <div className="h-screen bg-zinc-950 text-white flex flex-col">
@@ -49,6 +50,10 @@ const Dashboard = () => {
               <div
                 key={note._id}
                 className="bg-zinc-900 rounded-2xl p-5 border border-zinc-700 hover:border-blue-500 transition cursor-pointer"
+                onClick={() => {
+                  setSelectedNote(note);
+                  setIsOpen(true);
+                }}
               >
                 <h2 className="text-2xl font-semibold">{note.title}</h2>
 
@@ -64,7 +69,12 @@ const Dashboard = () => {
           </div>
         </main>
       </div>
-      <CreateNoteModel isOpen={isOpen} setIsOpen={setIsOpen} />
+      <CreateNoteModel
+        isOpen={isOpen}
+        setIsOpen={setIsOpen}
+        selectedNote={selectedNote}
+        setSelectedNote={setSelectedNote}
+      />
     </div>
   );
 };

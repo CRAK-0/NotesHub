@@ -1,6 +1,11 @@
 import { createContext } from "react";
 import { useState } from "react";
-import { getNotes, createNote } from "../services/notes.service.js";
+import {
+  getNotes,
+  createNote,
+  updateNote,
+  deleteNote,
+} from "../services/notes.service.js";
 import { useEffect } from "react";
 
 const NotesContext = createContext();
@@ -46,6 +51,40 @@ function NoteProvider({ children }) {
     }
   };
 
+  const editNote = async (id, noteData) => {
+    try {
+      setError("");
+      const data = await updateNote(id, noteData);
+      await fetchNotes();
+
+      return data;
+    } catch (error) {
+      if (error.response) {
+        setError(error.response.data.message);
+      } else {
+        setError("Network Error");
+      }
+
+      throw error;
+    }
+  };
+
+  const removeNote = async (id) => {
+    try {
+      setError("");
+      const data = await deleteNote(id);
+      await fetchNotes();
+      return data;
+    } catch (error) {
+      if (error.response) {
+        setError(error.response.data.message);
+      } else {
+        setError("Network Error");
+      }
+      throw error;
+    }
+  };
+
   useEffect(() => {
     fetchNotes();
   }, []);
@@ -58,6 +97,8 @@ function NoteProvider({ children }) {
         error,
         fetchNotes,
         addNote,
+        editNote,
+        removeNote,
       }}
     >
       {children}
