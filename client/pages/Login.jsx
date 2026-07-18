@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import useAuth from "../hooks/useAuth.js";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -81,6 +81,12 @@ const Login = () => {
           </button>
         </div>
       </form>
+      <p className="text-white mt-4">
+        Don't have an account?{" "}
+        <Link to="/register" className="text-blue-400 hover:underline">
+          Register
+        </Link>
+      </p>
     </div>
   );
 };

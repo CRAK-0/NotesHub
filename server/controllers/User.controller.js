@@ -120,4 +120,31 @@ const getCurrentUser = async (req, res) => {
   });
 };
 
-export { registerUser, loginUser, getCurrentUser };
+const logoutUser = async (req, res) => {
+  try {
+    await User.findByIdAndUpdate(
+      req.user._id,
+      {
+        $unset: {
+          refreshToken: 1,
+        },
+      },
+      {
+        new: true,
+      },
+    );
+
+    return res
+      .status(200)
+      .clearCookie("accessToken", options)
+      .clearCookie("refreshToken", options)
+      .json({
+        message: "Logout successful !!",
+      });
+  } catch (error) {
+    return res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+export { registerUser, loginUser, getCurrentUser, logoutUser };

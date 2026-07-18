@@ -3,6 +3,7 @@ import {
   registerUser,
   loginUser,
   getCurrentUser,
+  logoutUser,
 } from "../controllers/User.controller.js";
 import verifyJWT from "../middleware/auth.middleware.js";
 
@@ -13,5 +14,7 @@ router.post("/register", registerUser);
 router.post("/login", loginUser);
 
 router.get("/me", verifyJWT, getCurrentUser);
+
+router.post("/logout", verifyJWT, logoutUser);
 
 export default router;

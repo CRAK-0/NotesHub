@@ -1,15 +1,12 @@
 import React from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import useAuth from "../hooks/useAuth.js";
+import Loading from "../components/Loading.jsx";
 
 const ProtectedRoute = () => {
   const { isAuthenticated, loading } = useAuth();
   if (loading) {
-    return (
-      <div className="h-screen w-screen text-4xl font-bold bg-black text-white flex justify-center items-center">
-        <p>Loading...</p>
-      </div>
-    );
+    return <Loading />;
   }
 
   return isAuthenticated ? <Outlet /> : <Navigate to="/" />;

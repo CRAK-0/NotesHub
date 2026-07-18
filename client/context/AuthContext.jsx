@@ -1,7 +1,11 @@
 import React, { useEffect } from "react";
 import { createContext, useState } from "react";
 import api from "../services/api.js";
-import { loginUser } from "../services/auth.service.js";
+import {
+  loginUser,
+  registerUser,
+  logoutUser,
+} from "../services/auth.service.js";
 
 const AuthContext = createContext();
 
@@ -42,6 +46,39 @@ function AuthProvider({ children }) {
     }
   };
 
+  const register = async (userData) => {
+    try {
+      const response = await registerUser(userData);
+
+      return response;
+    } catch (error) {
+      if (error.response) {
+        console.log(error.response.data.message);
+      } else {
+        console.log("Network Error");
+      }
+
+      throw error;
+    }
+  };
+
+  const logout = async () => {
+    try {
+      await logoutUser();
+
+      setUser(null);
+      setIsAuthenticated(false);
+    } catch (error) {
+      if (error.response) {
+        console.log(error.response.data.message);
+      } else {
+        console.log("Network Error");
+      }
+
+      throw error;
+    }
+  };
+
   useEffect(() => {
     checkAuth();
   }, []);
@@ -53,6 +90,8 @@ function AuthProvider({ children }) {
         loading,
         isAuthenticated,
         login,
+        register,
+        logout,
       }}
     >
       {children}
